@@ -28,7 +28,7 @@ const DefaultOptions: CreateAxiosDefaults = {
 
   // set api client headers
   headers: {
-    'X-Api-Client': 'ge-tracker-api client v6.7.0',
+    'X-Api-Client': 'ge-tracker-api client v6.8.0',
     Accept: `application/x.getracker.${GE_TRACKER_API_VERSION}+json`,
   },
 };
