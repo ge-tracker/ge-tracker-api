@@ -56,10 +56,16 @@ export default class APIBaseWrapper {
     return this.client.patch<T>(path, params).then(({data}) => data);
   }
 
-  protected _wrapDelete<T>(path: string): Promise<T> {
-    this.onRequest('DELETE', path);
+  protected _wrapPut<T>(path: string, params = {}): Promise<T> {
+    this.onRequest('PUT', path, params);
 
-    return this.client.delete<T>(path).then(({data}) => data);
+    return this.client.put<T>(path, params).then(({data}) => data);
+  }
+
+  protected _wrapDelete<T>(path: string, params?: object): Promise<T> {
+    this.onRequest('DELETE', path, params);
+
+    return this.client.delete<T>(path, {data: params}).then(({data}) => data);
   }
 
   /**
