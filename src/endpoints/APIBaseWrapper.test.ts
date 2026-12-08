@@ -2,7 +2,7 @@ import {recordingAdapter} from '../testing/recording-adapter';
 import {createAxios} from '../index';
 import APIBaseWrapper from './APIBaseWrapper';
 
-// Exposes the protected helpers a downstream wrapper (eg @getracker/core) builds on
+// Exposes the helpers a downstream wrapper (eg @getracker/core) builds on
 class Probe extends APIBaseWrapper {
   put(path: string, params?: object) {
     return this._wrapPut(path, params);
@@ -13,10 +13,17 @@ class Probe extends APIBaseWrapper {
   }
 }
 
-function probe(body: unknown = {data: {ok: true}}) {
+const onRequest = jest.fn();
+
+function setup(body: unknown = {data: {ok: true}}) {
   const {adapter, requests} = recordingAdapter(body);
-  return {probe: new Probe(createAxios('key', {adapter})), requests};
+  return {wrapper: new Probe(createAxios('key', {adapter})), requests};
 }
+
+beforeEach(() => {
+  onRequest.mockReset();
+  APIBaseWrapper.onRequestCb = onRequest;
+});
 
 afterEach(() => {
   APIBaseWrapper.onRequestCb = null;
@@ -24,9 +31,9 @@ afterEach(() => {
 
 describe('APIBaseWrapper._wrapPut', () => {
   it('sends a PUT with the body and returns the raw body', async () => {
-    const {probe: p, requests} = probe();
+    const {wrapper, requests} = setup();
 
-    const body = await p.put('users/me/password', {password: 'hunter2'});
+    const body = await wrapper.put('users/me/password', {password: 'hunter2'});
 
     expect(requests[0].method).toBe('put');
     expect(requests[0].url).toBe('users/me/password');
@@ -35,11 +42,9 @@ describe('APIBaseWrapper._wrapPut', () => {
   });
 
   it('reports the request to onRequest', async () => {
-    const onRequest = jest.fn();
-    APIBaseWrapper.onRequestCb = onRequest;
-    const {probe: p} = probe();
+    const {wrapper} = setup();
 
-    await p.put('users/me/email', {email: 'a@b.c'});
+    await wrapper.put('users/me/email', {email: 'a@b.c'});
 
     expect(onRequest).toHaveBeenCalledWith('PUT', 'users/me/email', {
       email: 'a@b.c',
@@ -49,11 +54,9 @@ describe('APIBaseWrapper._wrapPut', () => {
 
 describe('APIBaseWrapper._wrapDelete', () => {
   it('sends a body when given one', async () => {
-    const onRequest = jest.fn();
-    APIBaseWrapper.onRequestCb = onRequest;
-    const {probe: p, requests} = probe();
+    const {wrapper, requests} = setup();
 
-    await p.delete('users/me/2fa', {current_password: 'hunter2'});
+    await wrapper.delete('users/me/2fa', {current_password: 'hunter2'});
 
     expect(requests[0].method).toBe('delete');
     expect(JSON.parse(requests[0].data)).toEqual({current_password: 'hunter2'});
@@ -63,11 +66,9 @@ describe('APIBaseWrapper._wrapDelete', () => {
   });
 
   it('sends no body when given none', async () => {
-    const onRequest = jest.fn();
-    APIBaseWrapper.onRequestCb = onRequest;
-    const {probe: p, requests} = probe();
+    const {wrapper, requests} = setup();
 
-    await p.delete('tags/1');
+    await wrapper.delete('tags/1');
 
     expect(requests[0].method).toBe('delete');
     expect(requests[0].data).toBeUndefined();

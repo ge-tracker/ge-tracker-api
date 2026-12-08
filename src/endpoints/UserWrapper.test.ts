@@ -68,7 +68,7 @@ describe('Users.uploadAvatar', () => {
   });
 
   it('passes a React Native file part to FormData as is', async () => {
-    // Node's FormData stringifies objects; RN's sends {uri, name, type} as a file
+    // Node's FormData stringifies objects; RN's sends {uri, name, type} as file
     const append = jest.spyOn(FormData.prototype, 'append');
     const {api} = recordingClient(WITH_URL);
     const file = {
@@ -81,6 +81,15 @@ describe('Users.uploadAvatar', () => {
 
     expect(append).toHaveBeenCalledWith('avatar_file', file);
     append.mockRestore();
+  });
+
+  it('rejects a failed crop with the backend’s 400', async () => {
+    const message = 'The picture could not be cropped.';
+    const {api} = recordingClient({message, status_code: 400}, 400);
+
+    await expect(
+      api.Users.uploadAvatar(new Blob(['jpeg']), CROP),
+    ).rejects.toMatchObject({response: {status: 400, data: {message}}});
   });
 });
 

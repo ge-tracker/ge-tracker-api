@@ -46,7 +46,7 @@ export type User = {
   avatars: Array<string>;
 };
 
-/** The `users/me` body each account write returns; `meta` only from `uploadAvatar` */
+/** The `users/me` body an account write returns; `meta` from `uploadAvatar` */
 export type MeResponse = {
   data: User;
   meta?: {avatarUrl: string};
@@ -92,7 +92,7 @@ export default class UserWrapper extends APIBaseWrapper {
     return this._wrapGet('users/me');
   }
 
-  /** Needs `account:write`; a taken `display_name` is a 422 and saves nothing */
+  /** Needs `account:write`; a taken `display_name` is a 422, nothing saved */
   updateMe(changes: UpdateMeRequest): Promise<MeResponse> {
     return this._wrapPatch('users/me', changes);
   }
