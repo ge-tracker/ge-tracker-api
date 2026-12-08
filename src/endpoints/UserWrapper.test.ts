@@ -97,7 +97,10 @@ describe('Users.saveConsent', () => {
   it('posts terms and receive_email to users/me/consent', async () => {
     const {api, requests} = recordingClient(ME);
 
-    const body = await api.Users.saveConsent(true, false);
+    const body = await api.Users.saveConsent({
+      terms: true,
+      receive_email: false,
+    });
 
     expect(requests[0].method).toBe('post');
     expect(requests[0].url).toBe('users/me/consent');

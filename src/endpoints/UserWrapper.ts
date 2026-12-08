@@ -61,6 +61,12 @@ export type UpdateMeRequest = Partial<{
   receive_email: boolean;
 }>;
 
+/** `terms` must be true; the backend refuses an unaccepted consent (422) */
+export type SaveConsentRequest = {
+  terms: boolean;
+  receive_email: boolean;
+};
+
 /** Pixels; the backend refuses any other key (422) */
 export type AvatarCrop = {
   x: number;
@@ -98,11 +104,8 @@ export default class UserWrapper extends APIBaseWrapper {
   }
 
   /** Needs `account:write`; unlike the web form, `receive_email` is required */
-  saveConsent(terms: boolean, receiveEmail: boolean): Promise<MeResponse> {
-    return this._wrapPost('users/me/consent', {
-      terms,
-      receive_email: receiveEmail,
-    });
+  saveConsent(consent: SaveConsentRequest): Promise<MeResponse> {
+    return this._wrapPost('users/me/consent', consent);
   }
 
   /** Needs `account:write`; a crop the backend can't apply is a 400 */
